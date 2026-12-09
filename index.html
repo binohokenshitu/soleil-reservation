@@ -248,5 +248,14 @@ font-weight:bold;
 section{
 padding:15px;
 }
-</style></body>
+</style><script>
+function openLine(){
+const message=document.getElementById("summary").value;
+if(!message.trim()){
+alert("先に予約内容を確認してください");
+return;
+}
+location.href="https://line.me/R/oaMessage/%40590gaqwl/?"+encodeURIComponent(message);
+}
+</script></body>
 </html>
