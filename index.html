@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>美の保健室 SOLEIL ご予約</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fcf5f2;color:#59443d;font-family:sans-serif}
+main{max-width:600px;margin:auto;padding:18px}
+header{text-align:center;padding:30px 0}
+h1{color:#a38349;font-family:serif;font-size:27px}
+h2{font-size:19px;color:#a16e79;border-bottom:1px solid #e8d4ce;padding-bottom:12px}
+section{background:white;border:1px solid #ead9d2;border-radius:18px;padding:20px;margin-bottom:20px}
+input:not([type=checkbox]),select,textarea{width:100%;padding:13px;border:1px solid #d9c6bc;border-radius:8px;font-size:16px;background:white;margin:8px 0 16px}
+.item{display:flex;align-items:center;gap:10px;padding:16px 0;border-bottom:1px solid #eee;font-size:15px}
+.item input{width:22px;height:22px;accent-color:#bd8795;flex-shrink:0}
+.price{margin-left:auto;white-space:nowrap;color:#997044}
+.total{text-align:center;background:#f5e2df;border-radius:14px;padding:20px;margin:15px 0}
+#total{font-size:32px;color:#a16e79;font-weight:bold}
+button{width:100%;border:0;border-radius:12px;padding:16px;background:#b78290;color:white;font-size:17px;margin:8px 0}
+small{color:#89776e}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div style="font-family:serif;font-size:64px;color:#b99148">S</div>
+<h1>美の保健室 SOLEIL</h1>
+<p>ご予約リクエスト</p>
+<small>女性の“めぐり・温め・整える”をサポート</small>
+</header>
+<section>
+<h2>01 お客様情報</h2>
+<label>お名前（必須）</label>
+<input id="name" placeholder="お名前">
+<label>電話番号（必須）</label>
+<input id="tel" type="tel">
+<label>ご来店について</label>
+<select id="visit">
+<option>初めてのご来店</option>
+<option>2回目以降のご来店</option>
+</select>
+</section>
+<section>
+<h2>02 メニュー選択</h2>
+<small>ご希望のメニューをお選びください</small>
+<div id="menus"></div>
+</section>
+<section>
+<h2>03 追加オプション</h2>
+<div id="options"></div>
+</section>
+<div class="total">
+合計金額
+<div id="total">¥0</div>
+<div id="duration">所要時間：0分</div>
+</div>
+<section>
+<h2>04 ご希望日時</h2>
+<label>第1希望（必須）</label>
+<input type="datetime-local" id="date1">
+<label>第2希望</label>
+<input type="datetime-local" id="date2">
+<label>第3希望</label>
+<input type="datetime-local" id="date3">
+<small>営業時間 9:00〜20:00・不定休</small>
+</section>
+<section>
+<h2>05 ご要望・ご相談</h2>
+<textarea id="note" rows="4" placeholder="お気軽にご記入ください"></textarea>
+</section>
+<button onclick="confirmBooking()">予約内容を確認する</button>
+<section id="result" hidden>
+<h2>ご予約内容</h2>
+<textarea id="summary" rows="15" readonly></textarea>
+<button onclick="copyBooking()">予約内容をコピーする</button>
+<button onclick="shareBooking()">LINEで予約内容を共有する</button>
+</section>
+<p style="text-align:center;font-size:13px">サロンからの返信をもってご予約確定となります。</p>
+</main>
+<script>
+const menus=[
+["子宮温活蒸し",4000,50],
+["ペア蒸し（2名様）",6000,50],
+["期間限定 腸もみ×子宮温活蒸し",5000,90],
+["アロマボディ120分",12000,120],
+["アロマボディ90分",9000,90],
+["アロマボディ60分",6600,60],
+["小顔コルギ60分",7000,60],
+["毛穴洗浄フェイシャル60分",6600,60]
+];
+const options=[
+["子宮温活蒸し",2500,50],
+["毛穴洗浄フェイシャル",4000,60],
+["ヘッドスパ30分",3300,30],
+["フットトリートメント30分",3300,30],
+["ハンドトリートメント30分",3300,30]
+];
+const yen=n=>"¥"+n.toLocaleString("ja-JP");
+function render(id,items){
+document.getElementById(id).innerHTML=items.map((m,i)=>`<label class="item"><input type="checkbox" data-name="${m[0]}" data-price="${m[1]}" data-time="${m[2]}" onchange="calculate()"><span>${m[0]}${id==="menus"&&i===1?"<br><small>お一人様 ¥3,000</small>":""}</span><span class="price">${yen(m[1])}</span></label>`).join("");
+}
+render("menus",menus);
+render("options",options);
+function selected(){
+return [...document.querySelectorAll("input[type=checkbox]:checked")];
+}
+function calculate(){
+const items=selected();
+document.getElementById("total").textContent=yen(items.reduce((s,x)=>s+Number(x.dataset.price),0));
+document.getElementById("duration").textContent="所要時間：約"+items.reduce((s,x)=>s+Number(x.dataset.time),0)+"分";
+}
+function val(id){return document.getElementById(id).value}
+function confirmBooking(){
+if(!val("name")||!val("tel")||!val("date1")||!document.querySelector("#menus input:checked")){
+alert("お名前・電話番号・メインメニュー・第1希望日時をご入力ください");
+return;
+}
+let msg="【SOLEIL ご予約希望】\n";
+msg+="お名前："+val("name")+"\n";
+msg+="電話番号："+val("tel")+"\n";
+msg+=val("visit")+"\n\n";
+selected().forEach(x=>msg+=x.dataset.name+" "+yen(Number(x.dataset.price))+"\n");
+msg+="\n合計："+document.getElementById("total").textContent+"\n";
+msg+=document.getElementById("duration").textContent+"\n";
+for(let i=1;i<=3;i++){
+msg+="第"+i+"希望："+(val("date"+i).replace("T"," ")||"未入力")+"\n";
+}
+msg+="ご要望："+val("note");
+document.getElementById("summary").value=msg;
+document.getElementById("result").hidden=false;
+document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+async function copyBooking(){
+try{
+await navigator.clipboard.writeText(val("summary"));
+alert("コピーしました");
+}catch(e){
+document.getElementById("summary").select();
+alert("予約内容を選択してコピーしてください");
+}
+}
+function shareBooking(){
+location.href="https://line.me/R/share?text="+encodeURIComponent(val("summary"));
+}
+</script>
+</body>
+</html>
